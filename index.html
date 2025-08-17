@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard Shortcuts Hub ⌨️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        dark: '#0f172a',
+                        export: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .keyboard-key {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 0 3px;
+            background: linear-gradient(to bottom, #f7f7f7, #e6e6e6);
+            border: 1px solid #d1d1d1;
+            border-radius: 4px;
+            box-shadow: 0 2px 0 #c5c5c5;
+            font-family: monospace;
+            font-weight: bold;
+            color: #333;
+            min-width: 24px;
+            text-align: center;
+            transition: all 0.1s ease;
+        }
+        
+        .dark .keyboard-key {
+            background: linear-gradient(to bottom, #4b5563, #374151);
+            border-color: #4b5563;
+            box-shadow: 0 2px 0 #1f2937;
+            color: #f3f4f6;
+        }
+        
+        .shortcut-card {
+            transition: all 0.3s ease;
+            transform: translateY(0);
+        }
+        
+        .shortcut-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .tool-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+        }
+        
+        .favorite-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .test-mode-active {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background-color: #0f172a;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .export-section {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+            background-color: rgba(16, 185, 129, 0.05);
+        }
+        
+        .dark .export-section {
+            border-color: #374151;
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+        
+        .export-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .dark .export-card {
+            background-color: #1e293b;
+        }
+        
+        .export-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #10b981;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark text-gray-800 dark:text-gray-200 min-h-screen transition-colors duration-300">
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+    
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-900 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center mb-4 md:mb-0">
+                <div class="bg-primary w-10 h-10 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-keyboard text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold">Keyboard Shortcuts Hub <span class="text-primary">⌨️</span></h1>
+            </div>
+            
+            <div class="flex items-center space-x-4 w-full md:w-auto">
+                <!-- Search -->
+                <div class="relative flex-grow md:flex-grow-0">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="Search shortcuts (e.g., Ctrl+Shift+P)" 
+                        class="w-full md:w-64 py-2 px-4 pl-10 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition"
+                    >
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="bg-gray-200 dark:bg-gray-700 rounded-lg p-2 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:block"></i>
+                </button>
+                
+                <!-- Test Mode Toggle -->
+                <button id="testModeToggle" class="bg-gray-200 dark:bg-gray-700 rounded-lg p-2 hover:bg-gray-300 dark:hover:bg-gray-600 transition relative">
+                    <i class="fas fa-keyboard"></i>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full hidden" id="testIndicator"></span>
+                </button>
+                
+                <!-- Favorites Button -->
+                <button id="showFavorites" class="bg-gray-200 dark:bg-gray-700 rounded-lg p-2 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                    <i class="fas fa-star text-yellow-500"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container mx-auto px-4 py-8">
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+            <button class="category-btn px-4 py-2 rounded-lg bg-primary text-white font-medium transition" data-category="all">All Shortcuts</button>
+            <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition" data-category="Developer">Developer Tools</button>
+            <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition" data-category="OS">Operating Systems</button>
+            <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition" data-category="Design">Design Tools</button>
+        </div>
+        
+        <!-- Tool Filters -->
+        <div class="flex flex-wrap gap-3 mb-8 justify-center">
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="all">
+                <i class="fas fa-th mr-2"></i> All Tools
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="VS Code">
+                <i class="fas fa-code mr-2 text-blue-500"></i> VS Code
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="IntelliJ">
+                <i class="fab fa-java mr-2 text-red-500"></i> IntelliJ
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Git">
+                <i class="fab fa-git-alt mr-2 text-orange-500"></i> Git
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Docker">
+                <i class="fab fa-docker mr-2 text-blue-400"></i> Docker
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Windows">
+                <i class="fab fa-windows mr-2 text-blue-400"></i> Windows
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Linux">
+                <i class="fab fa-linux mr-2 text-yellow-500"></i> Linux
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Mac">
+                <i class="fab fa-apple mr-2"></i> Mac
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Figma">
+                <i class="fab fa-figma mr-2 text-purple-500"></i> Figma
+            </button>
+            <button class="tool-btn px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center" data-tool="Photoshop">
+                <i class="fas fa-palette mr-2 text-blue-500"></i> Photoshop
+            </button>
+        </div>
+        
+        <!-- Shortcuts Grid -->
+        <div id="shortcutsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Shortcuts will be dynamically inserted here -->
+        </div>
+        
+        <!-- No Results Message -->
+        <div id="noResults" class="text-center py-12 hidden">
+            <i class="fas fa-search fa-3x text-gray-400 mb-4"></i>
+            <h2 class="text-2xl font-bold mb-2">No Shortcuts Found</h2>
+            <p class="text-gray-600 dark:text-gray-400">Try adjusting your search or filter criteria</p>
+        </div>
+        
+        <!-- Favorites Section -->
+        <div id="favoritesSection" class="mt-12 hidden">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-star text-yellow-500 mr-2"></i> Favorite Shortcuts
+                </h2>
+                <button id="backToAll" class="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to All
+                </button>
+            </div>
+            <div id="favoritesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Favorites will be dynamically inserted here -->
+            </div>
+            <div id="noFavorites" class="text-center py-12">
+                <i class="fas fa-star fa-3x text-gray-300 mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">No Favorites Yet</h2>
+                <p class="text-gray-600 dark:text-gray-400">Click the star icon on shortcuts to add them to favorites</p>
+            </div>
+        </div>
+        
+        <!-- Export Section -->
+        <div class="export-section mt-16">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-file-export text-export mr-3"></i> Export Shortcuts
+            </h2>
+            <p class="text-gray-700 dark:text-gray-300 mb-6">
+                Export your keyboard shortcuts as JSON files for backup or use in other applications.
+                You can export individual tools or all shortcuts at once.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <!-- Export buttons for each tool -->
+                <div class="export-card">
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-lg">VS Code</h3>
+                            <div class="bg-blue-500 tool-logo text-white">
+                                <i class="fas fa-code"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">6 shortcuts available</p>
+                        <button class="export-tool-btn w-full py-2 bg-export hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" data-tool="VS Code">
+                            <i class="fas fa-download mr-2"></i> Export JSON
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="export-card">
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-lg">IntelliJ</h3>
+                            <div class="bg-red-500 tool-logo text-white">
+                                <i class="fab fa-java"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">3 shortcuts available</p>
+                        <button class="export-tool-btn w-full py-2 bg-export hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" data-tool="IntelliJ">
+                            <i class="fas fa-download mr-2"></i> Export JSON
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="export-card">
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-lg">Windows</h3>
+                            <div class="bg-blue-400 tool-logo text-white">
+                                <i class="fab fa-windows"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">4 shortcuts available</p>
+                        <button class="export-tool-btn w-full py-2 bg-export hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" data-tool="Windows">
+                            <i class="fas fa-download mr-2"></i> Export JSON
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="export-card">
+                    <div class="p-5">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-lg">Figma</h3>
+                            <div class="bg-purple-500 tool-logo text-white">
+                                <i class="fab fa-figma"></i>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">3 shortcuts available</p>
+                        <button class="export-tool-btn w-full py-2 bg-export hover:bg-green-600 text-white rounded-lg transition flex items-center justify-center" data-tool="Figma">
+                            <i class="fas fa-download mr-2"></i> Export JSON
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Export All Section -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md p-6 border border-gray-100 dark:border-gray-700">
+                <div class="flex items-center mb-4">
+                    <div class="bg-export w-12 h-12 rounded-lg flex items-center justify-center mr-4">
+                        <i class="fas fa-file-archive text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl">Export All Shortcuts</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Download all shortcuts as a single ZIP file</p>
+                    </div>
+                </div>
+                
+                <div class="progress-bar mb-4">
+                    <div class="progress" id="exportProgress"></div>
+                </div>
+                
+                <div class="flex items-center">
+                    <button id="exportAllBtn" class="px-6 py-3 bg-export hover:bg-green-600 text-white rounded-lg transition flex items-center">
+                        <i class="fas fa-box mr-2"></i> Export All as ZIP
+                    </button>
+                    
+                    <div class="ml-4 text-sm text-gray-600 dark:text-gray-400">
+                        <span id="exportCount">31</span> shortcuts across <span id="toolCount">9</span> tools
+                    </div>
+                </div>
+                
+                <div id="exportStatus" class="mt-4 text-sm text-gray-600 dark:text-gray-400 flex items-center hidden">
+                    <i class="fas fa-spinner spinner mr-2"></i>
+                    <span>Preparing your export...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // Sample data for shortcuts
+        const shortcutsData = [
+            // VS Code
+           { id: 7, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+N", description: "New window/instance", icon: "fa-window-maximize", iconColor: "bg-blue-500" },
+            { id: 8, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+W", description: "Close window/instance", icon: "fa-window-close", iconColor: "bg-blue-500" },
+            { id: 9, category: "Developer", app: "VS Code", keys: "Ctrl+,", description: "User Settings", icon: "fa-cog", iconColor: "bg-blue-500" },
+            { id: 10, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+S", description: "Keyboard Shortcuts", icon: "fa-keyboard", iconColor: "bg-blue-500" },
+            { id: 11, category: "Developer", app: "VS Code", keys: "Ctrl+X", description: "Cut line (empty selection)", icon: "fa-cut", iconColor: "bg-blue-500" },
+            { id: 12, category: "Developer", app: "VS Code", keys: "Ctrl+C", description: "Copy line (empty selection)", icon: "fa-copy", iconColor: "bg-blue-500" },
+            { id: 13, category: "Developer", app: "VS Code", keys: "Alt+ ↑ / ↓", description: "Move line up/down", icon: "fa-arrows-alt-v", iconColor: "bg-blue-500" },
+            { id: 14, category: "Developer", app: "VS Code", keys: "Shift+Alt+ ↓ / ↑", description: "Copy line up/down", icon: "fa-clone", iconColor: "bg-blue-500" },
+            { id: 15, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+K", description: "Delete line", icon: "fa-trash", iconColor: "bg-blue-500" },
+            { id: 16, category: "Developer", app: "VS Code", keys: "Ctrl+Enter", description: "Insert line below", icon: "fa-level-down-alt", iconColor: "bg-blue-500" },
+            { id: 17, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+Enter", description: "Insert line above", icon: "fa-level-up-alt", iconColor: "bg-blue-500" },
+            { id: 18, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+\\", description: "Jump to matching bracket", icon: "fa-brackets-curly", iconColor: "bg-blue-500" },
+            { id: 19, category: "Developer", app: "VS Code", keys: "Ctrl+] / [", description: "Indent/outdent line", icon: "fa-indent", iconColor: "bg-blue-500" },
+            { id: 20, category: "Developer", app: "VS Code", keys: "Home / End", description: "Go to beginning/end of line", icon: "fa-arrows-alt-h", iconColor: "bg-blue-500" },
+            { id: 21, category: "Developer", app: "VS Code", keys: "Ctrl+Home", description: "Go to beginning of file", icon: "fa-arrow-up", iconColor: "bg-blue-500" },
+            { id: 22, category: "Developer", app: "VS Code", keys: "Ctrl+End", description: "Go to end of file", icon: "fa-arrow-down", iconColor: "bg-blue-500" },
+            { id: 23, category: "Developer", app: "VS Code", keys: "Ctrl+ ↑ / ↓", description: "Scroll line up/down", icon: "fa-scroll", iconColor: "bg-blue-500" },
+            { id: 24, category: "Developer", app: "VS Code", keys: "Alt+ PgUp / PgDn", description: "Scroll page up/down", icon: "fa-file-alt", iconColor: "bg-blue-500" },
+            { id: 25, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+[", description: "Fold (collapse) region", icon: "fa-compress", iconColor: "bg-blue-500" },
+            { id: 26, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+]", description: "Unfold (uncollapse) region", icon: "fa-expand", iconColor: "bg-blue-500" },
+            { id: 27, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+[", description: "Fold (collapse) all subregions", icon: "fa-compress-arrows-alt", iconColor: "bg-blue-500" },
+            { id: 28, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+]", description: "Unfold (uncollapse) all subregions", icon: "fa-expand-arrows-alt", iconColor: "bg-blue-500" },
+            { id: 29, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+0", description: "Fold (collapse) all regions", icon: "fa-minus-square", iconColor: "bg-blue-500" },
+            { id: 30, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+J", description: "Unfold (uncollapse) all regions", icon: "fa-plus-square", iconColor: "bg-blue-500" },
+            { id: 31, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+C", description: "Add line comment", icon: "fa-comment", iconColor: "bg-blue-500" },
+            { id: 32, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+U", description: "Remove line comment", icon: "fa-comment-slash", iconColor: "bg-blue-500" },
+            { id: 33, category: "Developer", app: "VS Code", keys: "Ctrl+/", description: "Toggle line comment", icon: "fa-comment-dots", iconColor: "bg-blue-500" },
+            { id: 34, category: "Developer", app: "VS Code", keys: "Shift+Alt+A", description: "Toggle block comment", icon: "fa-comments", iconColor: "bg-blue-500" },
+            { id: 35, category: "Developer", app: "VS Code", keys: "Alt+Z", description: "Toggle word wrap", icon: "fa-wrap-text", iconColor: "bg-blue-500" },
+            { id: 36, category: "Developer", app: "VS Code", keys: "Ctrl+T", description: "Show all Symbols", icon: "fa-at", iconColor: "bg-blue-500" },
+            { id: 37, category: "Developer", app: "VS Code", keys: "Ctrl+G", description: "Go to Line...", icon: "fa-list-ol", iconColor: "bg-blue-500" },
+            { id: 38, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+O", description: "Go to Symbol...", icon: "fa-hashtag", iconColor: "bg-blue-500" },
+            { id: 39, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+M", description: "Show Problems panel", icon: "fa-exclamation-triangle", iconColor: "bg-blue-500" },
+            { id: 40, category: "Developer", app: "VS Code", keys: "F8", description: "Go to next error or warning", icon: "fa-forward", iconColor: "bg-blue-500" },
+            { id: 41, category: "Developer", app: "VS Code", keys: "Shift+F8", description: "Go to previous error or warning", icon: "fa-backward", iconColor: "bg-blue-500" },
+            { id: 42, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+Tab", description: "Navigate editor group history", icon: "fa-history", iconColor: "bg-blue-500" },
+            { id: 43, category: "Developer", app: "VS Code", keys: "Alt+ ← / →", description: "Go back / forward", icon: "fa-exchange-alt", iconColor: "bg-blue-500" },
+            { id: 44, category: "Developer", app: "VS Code", keys: "Ctrl+M", description: "Toggle Tab moves focus", icon: "fa-tab", iconColor: "bg-blue-500" },
+            { id: 45, category: "Developer", app: "VS Code", keys: "Ctrl+F", description: "Find", icon: "fa-search", iconColor: "bg-blue-500" },
+            { id: 46, category: "Developer", app: "VS Code", keys: "Ctrl+H", description: "Replace", icon: "fa-search-replace", iconColor: "bg-blue-500" },
+            { id: 47, category: "Developer", app: "VS Code", keys: "F3 / Shift+F3", description: "Find next /previous", icon: "fa-search-plus", iconColor: "bg-blue-500" },
+            { id: 48, category: "Developer", app: "VS Code", keys: "Alt+Enter", description: "Select all occurrences of Find match", icon: "fa-mouse-pointer", iconColor: "bg-blue-500" },
+            { id: 49, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+D", description: "Move last selection to next Find match", icon: "fa-arrow-right", iconColor: "bg-blue-500" },
+            { id: 50, category: "Developer", app: "VS Code", keys: "Alt+C / R / W", description: "Toggle case-sensitive / regex / whole word", icon: "fa-toggle-on", iconColor: "bg-blue-500" },
+            { id: 51, category: "Developer", app: "VS Code", keys: "Alt+Click", description: "Insert cursor", icon: "fa-mouse-pointer", iconColor: "bg-blue-500" },
+            { id: 52, category: "Developer", app: "VS Code", keys: "Ctrl+Alt+ ↑ / ↓", description: "Insert cursor above / below", icon: "fa-caret-square-up", iconColor: "bg-blue-500" },
+            { id: 53, category: "Developer", app: "VS Code", keys: "Ctrl+U", description: "Undo last cursor operation", icon: "fa-undo", iconColor: "bg-blue-500" },
+            { id: 54, category: "Developer", app: "VS Code", keys: "Shift+Alt+I", description: "Insert cursor at end of each line selected", icon: "fa-i-cursor", iconColor: "bg-blue-500" },
+            { id: 55, category: "Developer", app: "VS Code", keys: "Ctrl+L", description: "Select current line", icon: "fa-minus", iconColor: "bg-blue-500" },
+            { id: 56, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+L", description: "Select all occurrences of current selection", icon: "fa-mouse-pointer", iconColor: "bg-blue-500" },
+            { id: 57, category: "Developer", app: "VS Code", keys: "Ctrl+F2", description: "Select all occurrences of current word", icon: "fa-font", iconColor: "bg-blue-500" },
+            { id: 58, category: "Developer", app: "VS Code", keys: "Shift+Alt+ →", description: "Expand selection", icon: "fa-expand-arrows-alt", iconColor: "bg-blue-500" },
+            { id: 59, category: "Developer", app: "VS Code", keys: "Shift+Alt+ ←", description: "Shrink selection", icon: "fa-compress-arrows-alt", iconColor: "bg-blue-500" },
+            { id: 60, category: "Developer", app: "VS Code", keys: "Shift+Alt+(drag mouse)", description: "Column (box) selection", icon: "fa-square", iconColor: "bg-blue-500" },
+            { id: 61, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+Alt+(arrow key)", description: "Column (box) selection", icon: "fa-square", iconColor: "bg-blue-500" },
+            { id: 62, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+Alt+PgUp / PgDn", description: "Column (box) selection page up/down", icon: "fa-square", iconColor: "bg-blue-500" },
+            { id: 63, category: "Developer", app: "VS Code", keys: "Ctrl+Space, Ctrl+I", description: "Trigger suggestion", icon: "fa-lightbulb", iconColor: "bg-blue-500" },
+            { id: 64, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+Space", description: "Trigger parameter hints", icon: "fa-info-circle", iconColor: "bg-blue-500" },
+            { id: 65, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+F", description: "Format selection", icon: "fa-align-left", iconColor: "bg-blue-500" },
+            { id: 66, category: "Developer", app: "VS Code", keys: "Alt+F12", description: "Peek Definition", icon: "fa-eye", iconColor: "bg-blue-500" },
+            { id: 67, category: "Developer", app: "VS Code", keys: "Ctrl+K F12", description: "Open Definition to the side", icon: "fa-external-link-alt", iconColor: "bg-blue-500" },
+            { id: 68, category: "Developer", app: "VS Code", keys: "Ctrl+.", description: "Quick Fix", icon: "fa-wrench", iconColor: "bg-blue-500" },
+            { id: 69, category: "Developer", app: "VS Code", keys: "Shift+F12", description: "Show References", icon: "fa-link", iconColor: "bg-blue-500" },
+            { id: 70, category: "Developer", app: "VS Code", keys: "F2", description: "Rename Symbol", icon: "fa-edit", iconColor: "bg-blue-500" },
+            { id: 71, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+X", description: "Trim trailing whitespace", icon: "fa-eraser", iconColor: "bg-blue-500" },
+            { id: 72, category: "Developer", app: "VS Code", keys: "Ctrl+K M", description: "Change file language", icon: "fa-language", iconColor: "bg-blue-500" },
+            { id: 73, category: "Developer", app: "VS Code", keys: "Ctrl+F4, Ctrl+W", description: "Close editor", icon: "fa-times", iconColor: "bg-blue-500" },
+            { id: 74, category: "Developer", app: "VS Code", keys: "Ctrl+K F", description: "Close folder", icon: "fa-folder", iconColor: "bg-blue-500" },
+            { id: 75, category: "Developer", app: "VS Code", keys: "Ctrl+\\", description: "Split editor", icon: "fa-columns", iconColor: "bg-blue-500" },
+            { id: 76, category: "Developer", app: "VS Code", keys: "Ctrl+1 / 2 / 3", description: "Focus into 1st, 2nd or 3rd editor group", icon: "fa-th-large", iconColor: "bg-blue-500" },
+            { id: 77, category: "Developer", app: "VS Code", keys: "Ctrl+K Ctrl+ ← / →", description: "Focus into previous/next editor group", icon: "fa-arrow-circle-left", iconColor: "bg-blue-500" },
+            { id: 78, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+PgUp / PgDn", description: "Move editor left/right", icon: "fa-arrows-alt-h", iconColor: "bg-blue-500" },
+            { id: 79, category: "Developer", app: "VS Code", keys: "Ctrl+K ← / →", description: "Move active editor group", icon: "fa-arrows-alt", iconColor: "bg-blue-500" },
+            { id: 80, category: "Developer", app: "VS Code", keys: "Ctrl+N", description: "New File", icon: "fa-file", iconColor: "bg-blue-500" },
+            { id: 81, category: "Developer", app: "VS Code", keys: "Ctrl+O", description: "Open File...", icon: "fa-folder-open", iconColor: "bg-blue-500" },
+            { id: 82, category: "Developer", app: "VS Code", keys: "Ctrl+S", description: "Save", icon: "fa-save", iconColor: "bg-blue-500" },
+            { id: 83, category: "Developer", app: "VS Code", keys: "Ctrl+Shift+S", description: "Save As...", icon: "fa-save", iconColor: "bg-blue-500" },
+            
+            // IntelliJ
+            { id: 10, category: "Developer", app: "IntelliJ", keys: "Ctrl+S", description: "Save all", icon: "fa-save", iconColor: "bg-red-500" },
+            { id: 11, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+Y", description: "Synchronize", icon: "fa-sync", iconColor: "bg-red-500" },
+            { id: 12, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+F12", description: "Toggle maximizing editor", icon: "fa-expand", iconColor: "bg-red-500" },
+            { id: 13, category: "Developer", app: "IntelliJ", keys: "Alt+Shift+I", description: "Inspect current file with current profile", icon: "fa-search", iconColor: "bg-red-500" },
+            { id: 14, category: "Developer", app: "IntelliJ", keys: "Ctrl+BackQuote (`)", description: "Quick switch current scheme", icon: "fa-exchange-alt", iconColor: "bg-red-500" },
+            { id: 15, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+S", description: "Open Settings dialog", icon: "fa-cog", iconColor: "bg-red-500" },
+            { id: 16, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+Shift+S", description: "Open Project Structure dialog", icon: "fa-sitemap", iconColor: "bg-red-500" },
+            { id: 17, category: "Developer", app: "IntelliJ", keys: "Alt+#[0-9]", description: "Open corresponding tool window", icon: "fa-window-maximize", iconColor: "bg-red-500" },
+            { id: 18, category: "Developer", app: "IntelliJ", keys: "F8", description: "Step over", icon: "fa-forward", iconColor: "bg-red-500" },
+            { id: 19, category: "Developer", app: "IntelliJ", keys: "F7", description: "Step into", icon: "fa-sign-in-alt", iconColor: "bg-red-500" },
+            { id: 20, category: "Developer", app: "IntelliJ", keys: "Shift+F7", description: "Smart step into", icon: "fa-sign-in-alt", iconColor: "bg-red-500" },
+            { id: 21, category: "Developer", app: "IntelliJ", keys: "Shift+F8", description: "Step out", icon: "fa-sign-out-alt", iconColor: "bg-red-500" },
+            { id: 22, category: "Developer", app: "IntelliJ", keys: "Alt+F9", description: "Run to cursor", icon: "fa-mouse-pointer", iconColor: "bg-red-500" },
+            { id: 23, category: "Developer", app: "IntelliJ", keys: "Alt+F8", description: "Evaluate expression", icon: "fa-calculator", iconColor: "bg-red-500" },
+            { id: 24, category: "Developer", app: "IntelliJ", keys: "F9", description: "Resume program", icon: "fa-play", iconColor: "bg-red-500" },
+            { id: 25, category: "Developer", app: "IntelliJ", keys: "Ctrl+F8", description: "Toggle breakpoint", icon: "fa-bug", iconColor: "bg-red-500" },
+            { id: 26, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+F8", description: "View breakpoints", icon: "fa-list", iconColor: "bg-red-500" },
+            { id: 27, category: "Developer", app: "IntelliJ", keys: "Double Shift", description: "Search everywhere", icon: "fa-search", iconColor: "bg-red-500" },
+            { id: 28, category: "Developer", app: "IntelliJ", keys: "Ctrl+F", description: "Find", icon: "fa-search", iconColor: "bg-red-500" },
+            { id: 29, category: "Developer", app: "IntelliJ", keys: "F3", description: "Find next", icon: "fa-arrow-down", iconColor: "bg-red-500" },
+            { id: 30, category: "Developer", app: "IntelliJ", keys: "Shift+F3", description: "Find previous", icon: "fa-arrow-up", iconColor: "bg-red-500" },
+            { id: 31, category: "Developer", app: "IntelliJ", keys: "Ctrl+R", description: "Replace", icon: "fa-exchange-alt", iconColor: "bg-red-500" },
+            { id: 32, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+F", description: "Find in path", icon: "fa-search", iconColor: "bg-red-500" },
+            { id: 33, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+R", description: "Replace in path", icon: "fa-exchange-alt", iconColor: "bg-red-500" },
+            { id: 34, category: "Developer", app: "IntelliJ", keys: "Alt+J", description: "Select next occurrence", icon: "fa-mouse-pointer", iconColor: "bg-red-500" },
+            { id: 35, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+Shift+J", description: "Select all occurrences", icon: "fa-mouse-pointer", iconColor: "bg-red-500" },
+            { id: 36, category: "Developer", app: "IntelliJ", keys: "Alt+Shift+J", description: "Unselect occurrence", icon: "fa-mouse-pointer", iconColor: "bg-red-500" },
+            { id: 37, category: "Developer", app: "IntelliJ", keys: "Ctrl+Space", description: "Basic code completion", icon: "fa-lightbulb", iconColor: "bg-red-500" },
+            { id: 38, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+Space", description: "Smart code completion", icon: "fa-lightbulb", iconColor: "bg-red-500" },
+            { id: 39, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+Enter", description: "Complete statement", icon: "fa-check", iconColor: "bg-red-500" },
+            { id: 40, category: "Developer", app: "IntelliJ", keys: "Ctrl+P", description: "Parameter info", icon: "fa-info-circle", iconColor: "bg-red-500" },
+            { id: 41, category: "Developer", app: "IntelliJ", keys: "Ctrl+Q", description: "Quick documentation lookup", icon: "fa-book", iconColor: "bg-red-500" },
+            { id: 42, category: "Developer", app: "IntelliJ", keys: "Shift+F1", description: "External Doc", icon: "fa-external-link-alt", iconColor: "bg-red-500" },
+            { id: 43, category: "Developer", app: "IntelliJ", keys: "Ctrl+F1", description: "Show descriptions of error at caret", icon: "fa-exclamation-triangle", iconColor: "bg-red-500" },
+            { id: 44, category: "Developer", app: "IntelliJ", keys: "Ctrl+O", description: "Override methods", icon: "fa-edit", iconColor: "bg-red-500" },
+            { id: 45, category: "Developer", app: "IntelliJ", keys: "Ctrl+I", description: "Implement methods", icon: "fa-edit", iconColor: "bg-red-500" },
+            { id: 46, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+T", description: "Surround with…", icon: "fa-brackets-curly", iconColor: "bg-red-500" },
+            { id: 47, category: "Developer", app: "IntelliJ", keys: "Ctrl+/", description: "Comment / uncomment with line comment", icon: "fa-comment", iconColor: "bg-red-500" },
+            { id: 48, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+/", description: "Comment / uncomment with block comment", icon: "fa-comments", iconColor: "bg-red-500" },
+            { id: 49, category: "Developer", app: "IntelliJ", keys: "Ctrl+W", description: "Extend selection", icon: "fa-expand-arrows-alt", iconColor: "bg-red-500" },
+            { id: 50, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+W", description: "Shrink selection", icon: "fa-compress-arrows-alt", iconColor: "bg-red-500" },
+            { id: 51, category: "Developer", app: "IntelliJ", keys: "Alt+Q", description: "Context info", icon: "fa-info", iconColor: "bg-red-500" },
+            { id: 52, category: "Developer", app: "IntelliJ", keys: "Alt+Enter", description: "Show intention actions and quick-fixes", icon: "fa-wrench", iconColor: "bg-red-500" },
+            { id: 53, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+L", description: "Reformat code", icon: "fa-indent", iconColor: "bg-red-500" },
+            { id: 54, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+O", description: "Optimize imports", icon: "fa-file-import", iconColor: "bg-red-500" },
+            { id: 55, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+I", description: "Auto-indent line(s)", icon: "fa-indent", iconColor: "bg-red-500" },
+            { id: 56, category: "Developer", app: "IntelliJ", keys: "Tab", description: "Indent selected lines", icon: "fa-indent", iconColor: "bg-red-500" },
+            { id: 57, category: "Developer", app: "IntelliJ", keys: "Shift+Tab", description: "Unindent selected lines", icon: "fa-outdent", iconColor: "bg-red-500" },
+            { id: 58, category: "Developer", app: "IntelliJ", keys: "Ctrl+X, Shift+Delete", description: "Cut current line to clipboard", icon: "fa-cut", iconColor: "bg-red-500" },
+            { id: 59, category: "Developer", app: "IntelliJ", keys: "Ctrl+C, Ctrl+Insert", description: "Copy current line to clipboard", icon: "fa-copy", iconColor: "bg-red-500" },
+            { id: 60, category: "Developer", app: "IntelliJ", keys: "Ctrl+V, Shift+Insert", description: "Paste from clipboard", icon: "fa-paste", iconColor: "bg-red-500" },
+            { id: 61, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+V", description: "Paste from recent buffers...", icon: "fa-paste", iconColor: "bg-red-500" },
+            { id: 62, category: "Developer", app: "IntelliJ", keys: "Ctrl+D", description: "Duplicate current line", icon: "fa-clone", iconColor: "bg-red-500" },
+            { id: 63, category: "Developer", app: "IntelliJ", keys: "Ctrl+Y", description: "Delete line at caret", icon: "fa-trash", iconColor: "bg-red-500" },
+            { id: 64, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+J", description: "Smart line join", icon: "fa-compress", iconColor: "bg-red-500" },
+            { id: 65, category: "Developer", app: "IntelliJ", keys: "Ctrl+Enter", description: "Smart line split", icon: "fa-expand", iconColor: "bg-red-500" },
+            { id: 66, category: "Developer", app: "IntelliJ", keys: "Shift+Enter", description: "Start new line", icon: "fa-level-down-alt", iconColor: "bg-red-500" },
+            { id: 67, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+U", description: "Toggle case for word at caret or selected block", icon: "fa-toggle-on", iconColor: "bg-red-500" },
+            { id: 68, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+]", description: "Select till code block end", icon: "fa-arrow-down", iconColor: "bg-red-500" },
+            { id: 69, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+[", description: "Select till code block start", icon: "fa-arrow-up", iconColor: "bg-red-500" },
+            { id: 70, category: "Developer", app: "IntelliJ", keys: "Ctrl+Delete", description: "Delete to word end", icon: "fa-eraser", iconColor: "bg-red-500" },
+            { id: 71, category: "Developer", app: "IntelliJ", keys: "Ctrl+Backspace", description: "Delete to word start", icon: "fa-eraser", iconColor: "bg-red-500" },
+            { id: 72, category: "Developer", app: "IntelliJ", keys: "Ctrl+NumPad+", description: "Expand code block", icon: "fa-expand", iconColor: "bg-red-500" },
+            { id: 73, category: "Developer", app: "IntelliJ", keys: "Ctrl+NumPad-", description: "Collapse code block", icon: "fa-compress", iconColor: "bg-red-500" },
+            { id: 74, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+NumPad+", description: "Expand all", icon: "fa-expand-arrows-alt", iconColor: "bg-red-500" },
+            { id: 75, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+NumPad-", description: "Collapse all", icon: "fa-compress-arrows-alt", iconColor: "bg-red-500" },
+            { id: 76, category: "Developer", app: "IntelliJ", keys: "Ctrl+F4", description: "Close active editor tab", icon: "fa-times", iconColor: "bg-red-500" },
+            { id: 77, category: "Developer", app: "IntelliJ", keys: "F5", description: "Copy", icon: "fa-copy", iconColor: "bg-red-500" },
+            { id: 78, category: "Developer", app: "IntelliJ", keys: "F6", description: "Move", icon: "fa-arrows-alt", iconColor: "bg-red-500" },
+            { id: 79, category: "Developer", app: "IntelliJ", keys: "Alt+Delete", description: "Safe Delete", icon: "fa-trash", iconColor: "bg-red-500" },
+            { id: 80, category: "Developer", app: "IntelliJ", keys: "Shift+F6", description: "Rename", icon: "fa-edit", iconColor: "bg-red-500" },
+            { id: 81, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+Shift+T", description: "Refactor this", icon: "fa-tools", iconColor: "bg-red-500" },
+            { id: 82, category: "Developer", app: "IntelliJ", keys: "Ctrl+F6", description: "Change Signature", icon: "fa-signature", iconColor: "bg-red-500" },
+            { id: 83, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+N", description: "Inline", icon: "fa-align-left", iconColor: "bg-red-500" },
+            { id: 84, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+M", description: "Extract Method", icon: "fa-file-export", iconColor: "bg-red-500" },
+            { id: 85, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+V", description: "Extract Variable", icon: "fa-file-export", iconColor: "bg-red-500" },
+            { id: 86, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+F", description: "Extract Field", icon: "fa-file-export", iconColor: "bg-red-500" },
+            { id: 87, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+C", description: "Extract Constant", icon: "fa-file-export", iconColor: "bg-red-500" },
+            { id: 88, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+P", description: "Extract Parameter", icon: "fa-file-export", iconColor: "bg-red-500" },
+            { id: 89, category: "Developer", app: "IntelliJ", keys: "Ctrl+N", description: "Go to class", icon: "fa-arrow-right", iconColor: "bg-red-500" },
+            { id: 90, category: "Developer", app: "IntelliJ", keys: "Ctrl+Shift+N", description: "Go to file", icon: "fa-file", iconColor: "bg-red-500" },
+            { id: 91, category: "Developer", app: "IntelliJ", keys: "Ctrl+Alt+Shift+N", description: "Go to symbol", icon: "fa-hashtag", iconColor: "bg-red-500" },
+            { id: 92, category: "Developer", app: "IntelliJ", keys: "Alt+Right", description: "Go to next editor tab", icon: "fa-arrow-right", iconColor: "bg-red-500" },
+            { id: 93, category: "Developer", app: "IntelliJ", keys: "Alt+Left", description: "Go to previous editor tab", icon: "fa-arrow-left", iconColor: "bg-red-500" },
+            { id: 94, category: "Developer", app: "IntelliJ", keys: "F12", description: "Go back to previous tool window", icon: "fa-arrow-left", iconColor: "bg-red-500" },
+            { id: 95, category: "Developer", app: "IntelliJ", keys: "Esc", description: "Go to editor (from tool window)", icon: "fa-arrow-right", iconColor: "bg-red-500" },
+            { id: 96, category: "Developer", app: "IntelliJ", keys: "Shift+Esc", description: "Hide active or last active window", icon: "fa-eye-slash", iconColor: "bg-red-500" },
+            { id: 97, category: "Developer", app: "IntelliJ", keys: "Ctrl+G", description: "Go to line", icon: "fa-list-ol", iconColor: "bg-red-500" },
+            { id: 98, category: "Developer", app: "IntelliJ", keys: "Ctrl+E", description: "Recent files popup", icon: "fa-history", iconColor: "bg-red-500" },
+            
+           // Git
+{ id: 10, category: "Developer", app: "Git", keys: "git init", description: "Initialize Repository", icon: "fa-folder-plus", iconColor: "bg-orange-500" },
+{ id: 11, category: "Developer", app: "Git", keys: "git clone <url>", description: "Clone Repository", icon: "fa-clone", iconColor: "bg-orange-500" },
+{ id: 12, category: "Developer", app: "Git", keys: "git status", description: "Check Status", icon: "fa-info-circle", iconColor: "bg-orange-500" },
+{ id: 13, category: "Developer", app: "Git", keys: "git add .", description: "Stage All Changes", icon: "fa-plus-circle", iconColor: "bg-orange-500" },
+{ id: 14, category: "Developer", app: "Git", keys: "git add <file>", description: "Stage Specific File", icon: "fa-file-upload", iconColor: "bg-orange-500" },
+{ id: 15, category: "Developer", app: "Git", keys: "git commit -m \"msg\"", description: "Commit with Message", icon: "fa-code-branch", iconColor: "bg-orange-500" },
+{ id: 16, category: "Developer", app: "Git", keys: "git commit --amend", description: "Amend Last Commit", icon: "fa-edit", iconColor: "bg-orange-500" },
+{ id: 17, category: "Developer", app: "Git", keys: "git log", description: "Show Commit History", icon: "fa-history", iconColor: "bg-orange-500" },
+{ id: 18, category: "Developer", app: "Git", keys: "git log --oneline", description: "Compact History", icon: "fa-stream", iconColor: "bg-orange-500" },
+{ id: 19, category: "Developer", app: "Git", keys: "git diff", description: "Show Changes", icon: "fa-exchange-alt", iconColor: "bg-orange-500" },
+{ id: 20, category: "Developer", app: "Git", keys: "git branch", description: "List Branches", icon: "fa-code-branch", iconColor: "bg-orange-500" },
+{ id: 21, category: "Developer", app: "Git", keys: "git branch <name>", description: "Create New Branch", icon: "fa-plus", iconColor: "bg-orange-500" },
+{ id: 22, category: "Developer", app: "Git", keys: "git checkout <branch>", description: "Switch Branch", icon: "fa-random", iconColor: "bg-orange-500" },
+{ id: 23, category: "Developer", app: "Git", keys: "git checkout -b <name>", description: "Create & Switch Branch", icon: "fa-code-branch", iconColor: "bg-orange-500" },
+{ id: 24, category: "Developer", app: "Git", keys: "git merge <branch>", description: "Merge Branch", icon: "fa-project-diagram", iconColor: "bg-orange-500" },
+{ id: 25, category: "Developer", app: "Git", keys: "git stash", description: "Stash Changes", icon: "fa-box", iconColor: "bg-orange-500" },
+{ id: 26, category: "Developer", app: "Git", keys: "git stash pop", description: "Apply Stashed Changes", icon: "fa-box-open", iconColor: "bg-orange-500" },
+{ id: 27, category: "Developer", app: "Git", keys: "git remote -v", description: "List Remotes", icon: "fa-network-wired", iconColor: "bg-orange-500" },
+{ id: 28, category: "Developer", app: "Git", keys: "git remote add origin <url>", description: "Add Remote Repo", icon: "fa-link", iconColor: "bg-orange-500" },
+{ id: 29, category: "Developer", app: "Git", keys: "git push origin <branch>", description: "Push Branch", icon: "fa-cloud-upload-alt", iconColor: "bg-orange-500" },
+{ id: 30, category: "Developer", app: "Git", keys: "git pull origin <branch>", description: "Pull Updates", icon: "fa-cloud-download-alt", iconColor: "bg-orange-500" },
+{ id: 31, category: "Developer", app: "Git", keys: "git fetch", description: "Fetch Remote Updates", icon: "fa-download", iconColor: "bg-orange-500" },
+{ id: 32, category: "Developer", app: "Git", keys: "git reset --hard", description: "Reset to Last Commit", icon: "fa-undo", iconColor: "bg-orange-500" },
+{ id: 33, category: "Developer", app: "Git", keys: "git reset <file>", description: "Unstage File", icon: "fa-minus-circle", iconColor: "bg-orange-500" },
+{ id: 34, category: "Developer", app: "Git", keys: "git revert <commit>", description: "Revert Commit", icon: "fa-undo-alt", iconColor: "bg-orange-500" },
+{ id: 35, category: "Developer", app: "Git", keys: "git rebase <branch>", description: "Rebase Branch", icon: "fa-layer-group", iconColor: "bg-orange-500" },
+{ id: 36, category: "Developer", app: "Git", keys: "git tag <name>", description: "Create Tag", icon: "fa-tag", iconColor: "bg-orange-500" },
+{ id: 37, category: "Developer", app: "Git", keys: "git show <commit>", description: "Show Commit Details", icon: "fa-search", iconColor: "bg-orange-500" },
+{ id: 38, category: "Developer", app: "Git", keys: "git blame <file>", description: "Who Changed What", icon: "fa-user-secret", iconColor: "bg-orange-500" },
+{ id: 39, category: "Developer", app: "Git", keys: "git cherry-pick <commit>", description: "Apply Specific Commit", icon: "fa-hand-pointer", iconColor: "bg-orange-500" },
+{ id: 40, category: "Developer", app: "Git", keys: "git clean -fd", description: "Remove Untracked Files", icon: "fa-broom", iconColor: "bg-orange-500" },
+
+            
+        // Docker
+{ id: 13, category: "Developer", app: "Docker", keys: "docker build -t <name> .", description: "Build Docker Image", icon: "fa-cube", iconColor: "bg-blue-400" },
+{ id: 14, category: "Developer", app: "Docker", keys: "docker images", description: "List Docker Images", icon: "fa-image", iconColor: "bg-blue-400" },
+{ id: 15, category: "Developer", app: "Docker", keys: "docker rmi <image>", description: "Remove Image", icon: "fa-trash", iconColor: "bg-blue-400" },
+{ id: 16, category: "Developer", app: "Docker", keys: "docker run -d <image>", description: "Run Container Detached", icon: "fa-play-circle", iconColor: "bg-blue-400" },
+{ id: 17, category: "Developer", app: "Docker", keys: "docker run -it <image>", description: "Run Interactive Container", icon: "fa-terminal", iconColor: "bg-blue-400" },
+{ id: 18, category: "Developer", app: "Docker", keys: "docker ps", description: "List Running Containers", icon: "fa-list", iconColor: "bg-blue-400" },
+{ id: 19, category: "Developer", app: "Docker", keys: "docker ps -a", description: "List All Containers", icon: "fa-th-list", iconColor: "bg-blue-400" },
+{ id: 20, category: "Developer", app: "Docker", keys: "docker stop <container>", description: "Stop Container", icon: "fa-stop", iconColor: "bg-blue-400" },
+{ id: 21, category: "Developer", app: "Docker", keys: "docker start <container>", description: "Start Container", icon: "fa-play", iconColor: "bg-blue-400" },
+{ id: 22, category: "Developer", app: "Docker", keys: "docker restart <container>", description: "Restart Container", icon: "fa-sync", iconColor: "bg-blue-400" },
+{ id: 23, category: "Developer", app: "Docker", keys: "docker rm <container>", description: "Remove Container", icon: "fa-trash-alt", iconColor: "bg-blue-400" },
+{ id: 24, category: "Developer", app: "Docker", keys: "docker exec -it <container> sh", description: "Access Running Container", icon: "fa-terminal", iconColor: "bg-blue-400" },
+{ id: 25, category: "Developer", app: "Docker", keys: "docker logs <container>", description: "View Container Logs", icon: "fa-file-alt", iconColor: "bg-blue-400" },
+{ id: 26, category: "Developer", app: "Docker", keys: "docker network ls", description: "List Networks", icon: "fa-project-diagram", iconColor: "bg-blue-400" },
+{ id: 27, category: "Developer", app: "Docker", keys: "docker volume ls", description: "List Volumes", icon: "fa-database", iconColor: "bg-blue-400" },
+{ id: 28, category: "Developer", app: "Docker", keys: "docker system prune -a", description: "Clean Up Unused Data", icon: "fa-broom", iconColor: "bg-blue-400" },
+{ id: 29, category: "Developer", app: "Docker", keys: "docker-compose up -d", description: "Start with Compose", icon: "fa-layer-group", iconColor: "bg-blue-400" },
+{ id: 30, category: "Developer", app: "Docker", keys: "docker-compose down", description: "Stop Compose", icon: "fa-arrow-down", iconColor: "bg-blue-400" },
+{ id: 31, category: "Developer", app: "Docker", keys: "docker-compose build", description: "Build Services with Compose", icon: "fa-tools", iconColor: "bg-blue-400" },
+
+            
+           // Windows
+{ id: 16, category: "OS", app: "Windows", keys: "Win+D", description: "Show Desktop", icon: "fa-desktop", iconColor: "bg-blue-400" },
+{ id: 17, category: "OS", app: "Windows", keys: "Win+E", description: "Open File Explorer", icon: "fa-folder-open", iconColor: "bg-blue-400" },
+{ id: 18, category: "OS", app: "Windows", keys: "Alt+Tab", description: "Switch Applications", icon: "fa-window-restore", iconColor: "bg-blue-400" },
+{ id: 19, category: "OS", app: "Windows", keys: "Ctrl+Shift+Esc", description: "Open Task Manager", icon: "fa-tasks", iconColor: "bg-blue-400" },
+{ id: 20, category: "OS", app: "Windows", keys: "Win+L", description: "Lock Computer", icon: "fa-lock", iconColor: "bg-blue-400" },
+{ id: 21, category: "OS", app: "Windows", keys: "Win+R", description: "Open Run Dialog", icon: "fa-terminal", iconColor: "bg-blue-400" },
+{ id: 22, category: "OS", app: "Windows", keys: "Win+I", description: "Open Settings", icon: "fa-cog", iconColor: "bg-blue-400" },
+{ id: 23, category: "OS", app: "Windows", keys: "Win+P", description: "Project Screen", icon: "fa-tv", iconColor: "bg-blue-400" },
+{ id: 24, category: "OS", app: "Windows", keys: "Win+Tab", description: "Task View", icon: "fa-th-large", iconColor: "bg-blue-400" },
+{ id: 25, category: "OS", app: "Windows", keys: "Win+Shift+S", description: "Screenshot Tool", icon: "fa-camera", iconColor: "bg-blue-400" },
+{ id: 26, category: "OS", app: "Windows", keys: "Alt+F4", description: "Close Application", icon: "fa-times", iconColor: "bg-blue-400" },
+{ id: 27, category: "OS", app: "Windows", keys: "Ctrl+C", description: "Copy", icon: "fa-copy", iconColor: "bg-blue-400" },
+{ id: 28, category: "OS", app: "Windows", keys: "Ctrl+V", description: "Paste", icon: "fa-paste", iconColor: "bg-blue-400" },
+{ id: 29, category: "OS", app: "Windows", keys: "Ctrl+X", description: "Cut", icon: "fa-cut", iconColor: "bg-blue-400" },
+{ id: 30, category: "OS", app: "Windows", keys: "Ctrl+Z", description: "Undo", icon: "fa-undo", iconColor: "bg-blue-400" },
+{ id: 31, category: "OS", app: "Windows", keys: "Ctrl+Y", description: "Redo", icon: "fa-redo", iconColor: "bg-blue-400" },
+{ id: 32, category: "OS", app: "Windows", keys: "Win+Arrow Keys", description: "Snap Window", icon: "fa-window-maximize", iconColor: "bg-blue-400" },
+{ id: 33, category: "OS", app: "Windows", keys: "Win+Ctrl+D", description: "New Virtual Desktop", icon: "fa-desktop", iconColor: "bg-blue-400" },
+{ id: 34, category: "OS", app: "Windows", keys: "Win+Ctrl+Arrow", description: "Switch Virtual Desktop", icon: "fa-exchange-alt", iconColor: "bg-blue-400" },
+{ id: 35, category: "OS", app: "Windows", keys: "Win+Ctrl+F4", description: "Close Virtual Desktop", icon: "fa-times-circle", iconColor: "bg-blue-400" },
+
+            
+            // Linux
+{ id: 20, category: "OS", app: "Linux", keys: "Ctrl+Alt+T", description: "Open Terminal", icon: "fa-terminal", iconColor: "bg-yellow-500" },
+{ id: 21, category: "OS", app: "Linux", keys: "Alt+F2", description: "Run Command", icon: "fa-keyboard", iconColor: "bg-yellow-500" },
+{ id: 22, category: "OS", app: "Linux", keys: "Super+L", description: "Lock Screen", icon: "fa-lock", iconColor: "bg-yellow-500" },
+{ id: 23, category: "OS", app: "Linux", keys: "Ctrl+Alt+Del", description: "Logout / Restart Dialog", icon: "fa-sign-out-alt", iconColor: "bg-yellow-500" },
+{ id: 24, category: "OS", app: "Linux", keys: "Ctrl+Alt+Arrow Keys", description: "Switch Workspaces", icon: "fa-exchange-alt", iconColor: "bg-yellow-500" },
+{ id: 25, category: "OS", app: "Linux", keys: "Ctrl+Alt+Shift+Arrow", description: "Move Window Between Workspaces", icon: "fa-window-restore", iconColor: "bg-yellow-500" },
+{ id: 26, category: "OS", app: "Linux", keys: "Alt+Tab", description: "Switch Applications", icon: "fa-window-restore", iconColor: "bg-yellow-500" },
+{ id: 27, category: "OS", app: "Linux", keys: "Alt+`", description: "Switch Windows of Same App", icon: "fa-clone", iconColor: "bg-yellow-500" },
+{ id: 28, category: "OS", app: "Linux", keys: "Super+Tab", description: "Cycle Workspaces", icon: "fa-th", iconColor: "bg-yellow-500" },
+{ id: 29, category: "OS", app: "Linux", keys: "Super+Arrow Keys", description: "Snap Window", icon: "fa-window-maximize", iconColor: "bg-yellow-500" },
+{ id: 30, category: "OS", app: "Linux", keys: "Super+D", description: "Show Desktop", icon: "fa-desktop", iconColor: "bg-yellow-500" },
+{ id: 31, category: "OS", app: "Linux", keys: "Super+M", description: "Open Application Menu", icon: "fa-bars", iconColor: "bg-yellow-500" },
+{ id: 32, category: "OS", app: "Linux", keys: "Ctrl+Alt+F1..F6", description: "Switch to TTY Consoles", icon: "fa-server", iconColor: "bg-yellow-500" },
+{ id: 33, category: "OS", app: "Linux", keys: "Ctrl+Alt+F7", description: "Switch Back to GUI", icon: "fa-desktop", iconColor: "bg-yellow-500" },
+{ id: 34, category: "OS", app: "Linux", keys: "Print Screen", description: "Take Screenshot", icon: "fa-camera", iconColor: "bg-yellow-500" },
+{ id: 35, category: "OS", app: "Linux", keys: "Shift+Print Screen", description: "Screenshot Selection", icon: "fa-crop", iconColor: "bg-yellow-500" },
+{ id: 36, category: "OS", app: "Linux", keys: "Alt+Print Screen", description: "Screenshot Current Window", icon: "fa-window-restore", iconColor: "bg-yellow-500" },
+{ id: 37, category: "OS", app: "Linux", keys: "Ctrl+Alt+Up", description: "Workspace Overview", icon: "fa-th-large", iconColor: "bg-yellow-500" },
+{ id: 38, category: "OS", app: "Linux", keys: "Ctrl+Q", description: "Quit Application", icon: "fa-times", iconColor: "bg-yellow-500" },
+{ id: 39, category: "OS", app: "Linux", keys: "Ctrl+W", description: "Close Window / Tab", icon: "fa-times-circle", iconColor: "bg-yellow-500" },
+{ id: 40, category: "OS", app: "Linux", keys: "Ctrl+Alt+Delete", description: "Force Logout", icon: "fa-power-off", iconColor: "bg-yellow-500" },
+{ id: 41, category: "OS", app: "Linux", keys: "Ctrl+Shift+T", description: "Open New Terminal Tab", icon: "fa-plus", iconColor: "bg-yellow-500" },
+{ id: 42, category: "OS", app: "Linux", keys: "Ctrl+Shift+N", description: "New Terminal Window", icon: "fa-window-plus", iconColor: "bg-yellow-500" },
+{ id: 43, category: "OS", app: "Linux", keys: "Ctrl+PageUp/PageDown", description: "Switch Terminal Tabs", icon: "fa-exchange-alt", iconColor: "bg-yellow-500" },
+{ id: 44, category: "OS", app: "Linux", keys: "Ctrl+Shift+C", description: "Copy in Terminal", icon: "fa-copy", iconColor: "bg-yellow-500" },
+{ id: 45, category: "OS", app: "Linux", keys: "Ctrl+Shift+V", description: "Paste in Terminal", icon: "fa-paste", iconColor: "bg-yellow-500" },
+{ id: 46, category: "OS", app: "Linux", keys: "Ctrl+R", description: "Search Terminal History", icon: "fa-search", iconColor: "bg-yellow-500" },
+{ id: 47, category: "OS", app: "Linux", keys: "Ctrl+A", description: "Go to Beginning of Line (Terminal)", icon: "fa-angle-left", iconColor: "bg-yellow-500" },
+{ id: 48, category: "OS", app: "Linux", keys: "Ctrl+E", description: "Go to End of Line (Terminal)", icon: "fa-angle-right", iconColor: "bg-yellow-500" },
+{ id: 49, category: "OS", app: "Linux", keys: "Ctrl+U", description: "Delete Line Before Cursor", icon: "fa-cut", iconColor: "bg-yellow-500" },
+{ id: 50, category: "OS", app: "Linux", keys: "Ctrl+K", description: "Delete Line After Cursor", icon: "fa-cut", iconColor: "bg-yellow-500" },
+{ id: 51, category: "OS", app: "Linux", keys: "Ctrl+Y", description: "Paste Last Deleted Text", icon: "fa-clipboard", iconColor: "bg-yellow-500" },
+{ id: 52, category: "OS", app: "Linux", keys: "Ctrl+Alt+Backspace", description: "Restart X Server", icon: "fa-sync", iconColor: "bg-yellow-500" }
+,
+            
+            // Mac
+            { id: 26, category: "OS", app: "Mac", keys: "Cmd+N", description: "Open a new window (in many apps)", icon: "fa-plus", iconColor: "bg-green-400" },
+{ id: 27, category: "OS", app: "Mac", keys: "Cmd+T", description: "Open a new tab (Safari, Finder, Terminal, etc.)", icon: "fa-folder-open", iconColor: "bg-indigo-400" },
+{ id: 28, category: "OS", app: "Mac", keys: "Cmd+W", description: "Close the current window or tab", icon: "fa-window-close", iconColor: "bg-red-400" },
+{ id: 29, category: "OS", app: "Mac", keys: "Cmd+Q", description: "Quit the application completely", icon: "fa-power-off", iconColor: "bg-red-600" },
+{ id: 30, category: "OS", app: "Mac", keys: "Cmd+H", description: "Hide the application", icon: "fa-eye-slash", iconColor: "bg-gray-500" },
+{ id: 31, category: "OS", app: "Mac", keys: "Cmd+M", description: "Minimize the current window to the Dock", icon: "fa-window-minimize", iconColor: "bg-yellow-400" },
+{ id: 32, category: "OS", app: "Mac", keys: "Cmd+Option+M", description: "Minimize all windows", icon: "fa-clone", iconColor: "bg-yellow-500" },
+{ id: 33, category: "OS", app: "Mac", keys: "Cmd+`", description: "Cycle between windows of the same app", icon: "fa-exchange-alt", iconColor: "bg-gray-700" },
+{ id: 34, category: "OS", app: "Mac", keys: "Cmd+Tab", description: "Quickly switch between open applications", icon: "fa-th-large", iconColor: "bg-gray-700" },
+{ id: 35, category: "OS", app: "Mac", keys: "Cmd+Shift+Tab", description: "Switch applications in reverse order", icon: "fa-sync-alt", iconColor: "bg-gray-600" },
+{ id: 36, category: "OS", app: "Mac", keys: "Cmd+Option+Esc", description: "Open Force Quit window (to close unresponsive apps)", icon: "fa-bolt", iconColor: "bg-red-500" },
+{ id: 37, category: "OS", app: "Mac", keys: "Cmd+Space", description: "Open Spotlight search", icon: "fa-search", iconColor: "bg-gray-700" },
+{ id: 38, category: "OS", app: "Mac", keys: "Cmd+Option+Space", description: "Open Finder search in Spotlight", icon: "fa-search-plus", iconColor: "bg-indigo-600" },
+{ id: 39, category: "OS", app: "Mac", keys: "Ctrl+Cmd+Q", description: "Lock the screen immediately", icon: "fa-lock", iconColor: "bg-gray-800" },
+{ id: 40, category: "OS", app: "Mac", keys: "Cmd+Shift+3", description: "Take a screenshot of the entire screen", icon: "fa-camera", iconColor: "bg-blue-400" },
+{ id: 41, category: "OS", app: "Mac", keys: "Cmd+Shift+4", description: "Take a screenshot of a selected area", icon: "fa-crop", iconColor: "bg-blue-500" },
+{ id: 42, category: "OS", app: "Mac", keys: "Cmd+Shift+4, Space", description: "Then press Space to capture a window (camera cursor)", icon: "fa-window-restore", iconColor: "bg-blue-600" },
+{ id: 43, category: "OS", app: "Mac", keys: "Cmd+Shift+5", description: "Open screenshot and screen recording tool", icon: "fa-video", iconColor: "bg-blue-700" },
+{ id: 44, category: "OS", app: "Mac", keys: "Cmd+Shift+6", description: "Capture Touch Bar (if available)", icon: "fa-hashtag", iconColor: "bg-pink-400" },
+{ id: 45, category: "OS", app: "Mac", keys: "Fn+Left/Right Arrow", description: "Home/End — go to the start or end of a document (on some keyboards)", icon: "fa-arrows-alt-h", iconColor: "bg-gray-400" },
+{ id: 46, category: "OS", app: "Mac", keys: "Option+Left/Right Arrow", description: "Move cursor word by word left/right", icon: "fa-angle-double-left", iconColor: "bg-indigo-400" },
+{ id: 47, category: "OS", app: "Mac", keys: "Cmd+Left/Right Arrow", description: "Jump to the beginning or end of the line", icon: "fa-long-arrow-alt-left", iconColor: "bg-indigo-600" },
+{ id: 48, category: "OS", app: "Mac", keys: "Shift+Option+Left/Right Arrow", description: "Select text by word", icon: "fa-text-width", iconColor: "bg-purple-400" },
+{ id: 49, category: "OS", app: "Mac", keys: "Cmd+A", description: "Select all", icon: "fa-check-square", iconColor: "bg-green-500" },
+{ id: 50, category: "OS", app: "Mac", keys: "Cmd+C", description: "Copy", icon: "fa-copy", iconColor: "bg-teal-400" },
+{ id: 51, category: "OS", app: "Mac", keys: "Cmd+V", description: "Paste", icon: "fa-paste", iconColor: "bg-teal-500" },
+{ id: 52, category: "OS", app: "Mac", keys: "Cmd+Option+Shift+V", description: "Paste and match style (paste as plain text)", icon: "fa-file-alt", iconColor: "bg-teal-600" },
+{ id: 53, category: "OS", app: "Mac", keys: "Cmd+X", description: "Cut", icon: "fa-cut", iconColor: "bg-orange-400" },
+{ id: 54, category: "OS", app: "Mac", keys: "Cmd+Z", description: "Undo", icon: "fa-undo", iconColor: "bg-gray-600" },
+{ id: 55, category: "OS", app: "Mac", keys: "Cmd+Shift+Z", description: "Redo", icon: "fa-redo", iconColor: "bg-gray-600" },
+{ id: 56, category: "OS", app: "Mac", keys: "Cmd+S", description: "Save document", icon: "fa-save", iconColor: "bg-blue-500" },
+{ id: 57, category: "OS", app: "Mac", keys: "Cmd+P", description: "Print", icon: "fa-print", iconColor: "bg-gray-700" },
+{ id: 58, category: "OS", app: "Mac", keys: "Cmd+F", description: "Find in page or document", icon: "fa-search", iconColor: "bg-indigo-500" },
+{ id: 59, category: "OS", app: "Mac", keys: "Cmd+G", description: "Find next", icon: "fa-arrow-down", iconColor: "bg-indigo-600" },
+{ id: 60, category: "OS", app: "Mac", keys: "Cmd+Shift+G", description: "Find previous", icon: "fa-arrow-up", iconColor: "bg-indigo-600" },
+{ id: 61, category: "OS", app: "Mac", keys: "Cmd+R", description: "Reload page (Safari/Chrome)", icon: "fa-redo-alt", iconColor: "bg-green-600" },
+{ id: 62, category: "OS", app: "Mac", keys: "Cmd+L", description: "Focus the address bar (Safari/Chrome)", icon: "fa-link", iconColor: "bg-cyan-500" },
+{ id: 63, category: "OS", app: "Mac", keys: "Cmd+Shift+T", description: "Reopen the last closed tab", icon: "fa-history", iconColor: "bg-yellow-500" },
+{ id: 64, category: "OS", app: "Mac", keys: "Cmd+Plus / Cmd+-", description: "Zoom in / Zoom out (text or page size)", icon: "fa-search-plus", iconColor: "bg-purple-500" },
+{ id: 65, category: "OS", app: "Mac", keys: "Cmd+0", description: "Reset zoom to default", icon: "fa-search", iconColor: "bg-purple-600" },
+{ id: 66, category: "OS", app: "Mac", keys: "Cmd+Shift+N", description: "Create a new folder in Finder", icon: "fa-folder-plus", iconColor: "bg-green-500" },
+{ id: 67, category: "OS", app: "Mac", keys: "Cmd+Delete", description: "Move selected file to Trash", icon: "fa-trash", iconColor: "bg-red-400" },
+{ id: 68, category: "OS", app: "Mac", keys: "Cmd+Shift+Delete", description: "Empty the Trash (may require confirmation)", icon: "fa-trash-restore", iconColor: "bg-red-600" },
+{ id: 69, category: "OS", app: "Mac", keys: "Cmd+D", description: "Duplicate a file or add bookmark (context dependent)", icon: "fa-clone", iconColor: "bg-indigo-400" },
+{ id: 70, category: "OS", app: "Mac", keys: "Cmd+I", description: "Get Info — open file/properties window", icon: "fa-info-circle", iconColor: "bg-blue-400" },
+{ id: 71, category: "OS", app: "Mac", keys: "Cmd+Shift+I", description: "Open Inspector / Developer Tools (in browser)", icon: "fa-screwdriver", iconColor: "bg-gray-500" },
+{ id: 72, category: "OS", app: "Mac", keys: "Cmd+Option+I", description: "Open Activity Monitor / System Information (app-dependent)", icon: "fa-tachometer-alt", iconColor: "bg-red-500" },
+{ id: 73, category: "OS", app: "Mac", keys: "Ctrl+Cmd+Space", description: "Open the emoji & symbols panel", icon: "fa-smile", iconColor: "bg-pink-500" },
+{ id: 74, category: "OS", app: "Mac", keys: "Fn+F11 / Cmd+Option+M", description: "Show desktop", icon: "fa-desktop", iconColor: "bg-blue-300" },
+{ id: 75, category: "OS", app: "Mac", keys: "Ctrl+Up Arrow (Mission Control)", description: "Mission Control — show all windows", icon: "fa-th", iconColor: "bg-indigo-700" },
+{ id: 76, category: "OS", app: "Mac", keys: "Ctrl+Down Arrow", description: "Show all windows of the current application", icon: "fa-window-maximize", iconColor: "bg-indigo-600" },
+{ id: 77, category: "OS", app: "Mac", keys: "Cmd+Option+Left/Right", description: "Switch between Desktops/Spaces", icon: "fa-columns", iconColor: "bg-gray-700" },
+{ id: 78, category: "OS", app: "Mac", keys: "Cmd+Ctrl+F", description: "Toggle full-screen mode for the app", icon: "fa-expand", iconColor: "bg-green-500" },
+{ id: 79, category: "OS", app: "Mac", keys: "Option+Cmd+Esc", description: "Open Force Quit dialog (alternative shortcut)", icon: "fa-exclamation-triangle", iconColor: "bg-red-500" },
+{ id: 80, category: "OS", app: "Mac", keys: "Cmd+Option+T", description: "Show or hide the toolbar (Finder and some apps)", icon: "fa-bars", iconColor: "bg-gray-600" },
+{ id: 81, category: "OS", app: "Mac", keys: "Cmd+Option+Y", description: "Quick Look — preview selected file (on some OS versions)", icon: "fa-eye", iconColor: "bg-blue-500" },
+{ id: 82, category: "OS", app: "Mac", keys: "Space (Finder only)", description: "Quick Look — preview the selected file", icon: "fa-eye", iconColor: "bg-blue-400" },
+{ id: 83, category: "OS", app: "Mac", keys: "Cmd+K", description: "Connect to server (Network > Connect to Server)", icon: "fa-network-wired", iconColor: "bg-cyan-400" },
+{ id: 84, category: "OS", app: "Mac", keys: "Cmd+Shift+K", description: "Open Network folder or view network items", icon: "fa-globe", iconColor: "bg-cyan-600" },
+{ id: 85, category: "OS", app: "Mac", keys: "Cmd+Shift+Option+V", description: "Move file here (Finder — paste and move)", icon: "fa-arrows-alt", iconColor: "bg-teal-600" },
+{ id: 86, category: "OS", app: "Mac", keys: "Cmd+Option+P", description: "Toggle path bar in Finder", icon: "fa-route", iconColor: "bg-gray-500" },
+{ id: 87, category: "OS", app: "Mac", keys: "Cmd+Option+S", description: "Toggle sidebar in Finder", icon: "fa-sidebar", iconColor: "bg-gray-600" },
+{ id: 88, category: "OS", app: "Mac", keys: "Cmd+Shift+Period", description: "Show or hide hidden files", icon: "fa-eye-slash", iconColor: "bg-gray-700" },
+{ id: 89, category: "OS", app: "Mac", keys: "Option+Cmd+Esc then R", description: "Restart after using Force Quit (useful on some systems)", icon: "fa-sync", iconColor: "bg-red-600" },
+{ id: 90, category: "OS", app: "Mac", keys: "Cmd+Option+Control+Power", description: "Force restart the Mac (hard reboot)", icon: "fa-power-off", iconColor: "bg-black" },
+{ id: 91, category: "OS", app: "Mac", keys: "Cmd+Option+Control+Eject", description: "Shut down the Mac immediately (older keyboards)", icon: "fa-power-off", iconColor: "bg-black" },
+{ id: 92, category: "OS", app: "Mac", keys: "Cmd+Shift+5 — Options", description: "Choose save location and options from the screenshot menu", icon: "fa-cogs", iconColor: "bg-blue-700" },
+{ id: 93, category: "OS", app: "Mac", keys: "Option+Cmd+D", description: "Hide or show the Dock", icon: "fa-ellipsis-h", iconColor: "bg-gray-500" },
+{ id: 94, category: "OS", app: "Mac", keys: "Cmd+Option+M", description: "Minimize all windows to the Dock", icon: "fa-window-minimize", iconColor: "bg-yellow-500" },
+{ id: 95, category: "OS", app: "Mac", keys: "Cmd+Option+H", description: "Hide other applications (Hide Others)", icon: "fa-user-secret", iconColor: "bg-gray-600" },
+{ id: 96, category: "OS", app: "Mac", keys: "Fn (hold) + Arrow Keys", description: "Page Up / Page Down (on some keyboards)", icon: "fa-angle-double-down", iconColor: "bg-gray-400" },
+{ id: 97, category: "OS", app: "Mac", keys: "Option+Cmd+L", description: "Open the Downloads folder (Safari/Chrome)", icon: "fa-download", iconColor: "bg-cyan-500" },
+{ id: 98, category: "OS", app: "Mac", keys: "Cmd+Shift+H", description: "Open Home folder in Finder", icon: "fa-home", iconColor: "bg-green-400" },
+{ id: 99, category: "OS", app: "Mac", keys: "Cmd+Option+I (Safari)", description: "Open Web Inspector (Developer tools)", icon: "fa-code", iconColor: "bg-indigo-700" },
+{ id: 100, category: "OS", app: "Mac", keys: "Cmd+Option+T (Terminal)", description: "Open a new tab/pane in Terminal (depends on Terminal settings)", icon: "fa-terminal", iconColor: "bg-black" },
+            
+            // Figma
+            { id: 26, category: "Design", app: "Figma", keys: "Ctrl+R", description: "Rename layer", icon: "fa-font", iconColor: "bg-purple-500" },
+{ id: 27, category: "Design", app: "Figma", keys: "Ctrl+G", description: "Group selection", icon: "fa-object-group", iconColor: "bg-purple-500" },
+{ id: 28, category: "Design", app: "Figma", keys: "Ctrl+Shift+H", description: "Toggle Hand tool", icon: "fa-hand-paper", iconColor: "bg-purple-500" },
+{ id: 29, category: "Design", app: "Figma", keys: "Ctrl+D", description: "Duplicate selection", icon: "fa-clone", iconColor: "bg-indigo-400" },
+{ id: 30, category: "Design", app: "Figma", keys: "Ctrl+Z", description: "Undo", icon: "fa-undo", iconColor: "bg-gray-600" },
+{ id: 31, category: "Design", app: "Figma", keys: "Ctrl+Shift+Z", description: "Redo", icon: "fa-redo", iconColor: "bg-gray-600" },
+{ id: 32, category: "Design", app: "Figma", keys: "Ctrl+C", description: "Copy", icon: "fa-copy", iconColor: "bg-teal-400" },
+{ id: 33, category: "Design", app: "Figma", keys: "Ctrl+V", description: "Paste", icon: "fa-paste", iconColor: "bg-teal-500" },
+{ id: 34, category: "Design", app: "Figma", keys: "Ctrl+Shift+V", description: "Paste in place", icon: "fa-map-pin", iconColor: "bg-teal-600" },
+{ id: 35, category: "Design", app: "Figma", keys: "Ctrl+X", description: "Cut", icon: "fa-cut", iconColor: "bg-orange-400" },
+{ id: 36, category: "Design", app: "Figma", keys: "Delete / Backspace", description: "Delete selection", icon: "fa-trash", iconColor: "bg-red-400" },
+{ id: 37, category: "Design", app: "Figma", keys: "Ctrl+B", description: "Bold (text)", icon: "fa-bold", iconColor: "bg-blue-400" },
+{ id: 38, category: "Design", app: "Figma", keys: "Ctrl+I", description: "Italic (text)", icon: "fa-italic", iconColor: "bg-blue-400" },
+{ id: 39, category: "Design", app: "Figma", keys: "T", description: "Text tool", icon: "fa-font", iconColor: "bg-green-400" },
+{ id: 40, category: "Design", app: "Figma", keys: "R", description: "Rectangle tool", icon: "fa-square", iconColor: "bg-cyan-400" },
+{ id: 41, category: "Design", app: "Figma", keys: "O", description: "Ellipse / Circle tool", icon: "fa-circle", iconColor: "bg-cyan-500" },
+{ id: 42, category: "Design", app: "Figma", keys: "L", description: "Line tool", icon: "fa-minus", iconColor: "bg-cyan-600" },
+{ id: 43, category: "Design", app: "Figma", keys: "P", description: "Pen / Vector tool", icon: "fa-pen", iconColor: "bg-indigo-500" },
+{ id: 44, category: "Design", app: "Figma", keys: "V", description: "Move tool", icon: "fa-arrows-alt", iconColor: "bg-gray-700" },
+{ id: 45, category: "Design", app: "Figma", keys: "H (hold Space)", description: "Hand / Pan (hold Space to temporarily pan)", icon: "fa-hand-paper", iconColor: "bg-purple-500" },
+{ id: 46, category: "Design", app: "Figma", keys: "S", description: "Slice tool", icon: "fa-cut", iconColor: "bg-gray-500" },
+{ id: 47, category: "Design", app: "Figma", keys: "F", description: "Frame tool", icon: "fa-th-large", iconColor: "bg-green-500" },
+{ id: 48, category: "Design", app: "Figma", keys: "Shift+A", description: "Create Auto Layout (wrap selection in auto layout)", icon: "fa-project-diagram", iconColor: "bg-yellow-400" },
+{ id: 49, category: "Design", app: "Figma", keys: "Ctrl+E", description: "Flatten selection to a single vector (Flatten)", icon: "fa-compress", iconColor: "bg-red-500" },
+{ id: 50, category: "Design", app: "Figma", keys: "Enter", description: "Enter group / edit vector points / edit text", icon: "fa-edit", iconColor: "bg-indigo-600" },
+{ id: 51, category: "Design", app: "Figma", keys: "Esc", description: "Exit edit mode / deselect", icon: "fa-times", iconColor: "bg-gray-700" },
+{ id: 52, category: "Design", app: "Figma", keys: "Ctrl+/", description: "Quick actions (search commands & plugins)", icon: "fa-search", iconColor: "bg-indigo-700" },
+{ id: 53, category: "Design", app: "Figma", keys: "1", description: "Zoom to 100%", icon: "fa-search-plus", iconColor: "bg-purple-500" },
+{ id: 54, category: "Design", app: "Figma", keys: "Shift+1", description: "Fit to screen", icon: "fa-compress-arrows-alt", iconColor: "bg-purple-600" },
+{ id: 55, category: "Design", app: "Figma", keys: "2", description: "Zoom to selection", icon: "fa-crosshairs", iconColor: "bg-purple-400" },
+{ id: 56, category: "Design", app: "Figma", keys: "3", description: "Zoom to 200%", icon: "fa-search-minus", iconColor: "bg-purple-300" },
+{ id: 57, category: "Design", app: "Figma", keys: "Arrow keys", description: "Nudge selection by 1px", icon: "fa-arrow-up", iconColor: "bg-gray-400" },
+{ id: 58, category: "Design", app: "Figma", keys: "Shift + Arrow keys", description: "Nudge selection by 10px", icon: "fa-arrows-alt", iconColor: "bg-gray-500" },
+{ id: 59, category: "Design", app: "Figma", keys: "Alt + drag", description: "Duplicate while dragging (quick copy)", icon: "fa-copy", iconColor: "bg-indigo-300" },
+{ id: 60, category: "Design", app: "Figma", keys: "Ctrl+G", description: "Group", icon: "fa-folder", iconColor: "bg-indigo-400" },
+{ id: 61, category: "Design", app: "Figma", keys: "Ctrl+Shift+G", description: "Ungroup", icon: "fa-folder-open", iconColor: "bg-indigo-300" },
+{ id: 62, category: "Design", app: "Figma", keys: "Menu / Align panel", description: "Align left / center / right / top / middle / bottom (use Align in right panel)", icon: "fa-align-center", iconColor: "bg-cyan-600" },
+{ id: 63, category: "Design", app: "Figma", keys: "Menu / Distribute panel", description: "Distribute horizontal / vertical (use Distribute in right panel)", icon: "fa-th", iconColor: "bg-cyan-500" },
+{ id: 64, category: "Design", app: "Figma", keys: "Ctrl+Alt+B (or top bar)", description: "Bring forward / Bring to front (use Arrange menu or toolbar)", icon: "fa-level-up-alt", iconColor: "bg-green-400" },
+{ id: 65, category: "Design", app: "Figma", keys: "Ctrl+Alt+F (or top bar)", description: "Send backward / Send to back (use Arrange menu or toolbar)", icon: "fa-level-down-alt", iconColor: "bg-red-500" },
+{ id: 66, category: "Design", app: "Figma", keys: "Ctrl+Shift+O", description: "Outline stroke (convert stroke to vector) — use Object menu", icon: "fa-vector-square", iconColor: "bg-pink-400" },
+{ id: 67, category: "Design", app: "Figma", keys: "Ctrl+Alt+K", description: "Toggle constraints panel / open constraints (use right panel)", icon: "fa-link", iconColor: "bg-gray-500" },
+{ id: 68, category: "Design", app: "Figma", keys: "Alt+Click selection", description: "Select behind (pick layers underneath)", icon: "fa-mouse-pointer", iconColor: "bg-yellow-400" },
+{ id: 69, category: "Design", app: "Figma", keys: "Ctrl+Alt+L", description: "Show layout grid (toggle)", icon: "fa-th-large", iconColor: "bg-cyan-400" },
+{ id: 70, category: "Design", app: "Figma", keys: "Ctrl+Shift+R", description: "Rename multiple layers (focus rename)", icon: "fa-i-cursor", iconColor: "bg-purple-600" },
+{ id: 71, category: "Design", app: "Figma", keys: "Ctrl+Alt+T", description: "Swap fill and stroke (use right-click menu / toolbar)", icon: "fa-exchange-alt", iconColor: "bg-teal-600" },
+{ id: 72, category: "Design", app: "Figma", keys: "Ctrl+Alt+P", description: "Toggle outline / pixel preview (use View menu)", icon: "fa-eye", iconColor: "bg-gray-700" },
+{ id: 73, category: "Design", app: "Figma", keys: "Ctrl+Shift+K", description: "Show comments panel", icon: "fa-comments", iconColor: "bg-indigo-500" },
+{ id: 74, category: "Design", app: "Figma", keys: "Ctrl+Enter", description: "Present prototype (open prototype preview)", icon: "fa-play", iconColor: "bg-green-600" },
+{ id: 75, category: "Design", app: "Figma", keys: "Menu / Plugins", description: "Open plugins menu (use right-click or top menu)", icon: "fa-plug", iconColor: "bg-yellow-600" },
+            
+            // Photoshop
+           { id: 29, category: "Design", app: "Photoshop", keys: "Ctrl+J", description: "Duplicate layer", icon: "fa-clone", iconColor: "bg-blue-500" },
+{ id: 30, category: "Design", app: "Photoshop", keys: "Ctrl+T", description: "Free Transform", icon: "fa-expand", iconColor: "bg-blue-500" },
+{ id: 31, category: "Design", app: "Photoshop", keys: "Ctrl+Z", description: "Undo / Toggle last state", icon: "fa-undo", iconColor: "bg-blue-500" },
+{ id: 32, category: "Design", app: "Photoshop", keys: "Ctrl+Alt+Z", description: "Step backward (multiple undo)", icon: "fa-history", iconColor: "bg-gray-600" },
+{ id: 33, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+Z", description: "Step forward (redo)", icon: "fa-redo", iconColor: "bg-gray-600" },
+{ id: 34, category: "Design", app: "Photoshop", keys: "Ctrl+S", description: "Save", icon: "fa-save", iconColor: "bg-green-500" },
+{ id: 35, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+S", description: "Save As", icon: "fa-file-alt", iconColor: "bg-green-600" },
+{ id: 36, category: "Design", app: "Photoshop", keys: "Ctrl+Alt+Shift+S", description: "Save for Web (legacy)", icon: "fa-globe", iconColor: "bg-yellow-500" },
+{ id: 37, category: "Design", app: "Photoshop", keys: "Ctrl+N", description: "New document", icon: "fa-file", iconColor: "bg-indigo-400" },
+{ id: 38, category: "Design", app: "Photoshop", keys: "Ctrl+O", description: "Open file", icon: "fa-folder-open", iconColor: "bg-cyan-400" },
+{ id: 39, category: "Design", app: "Photoshop", keys: "Ctrl+W", description: "Close document", icon: "fa-times", iconColor: "bg-gray-700" },
+{ id: 40, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+N", description: "Create new layer", icon: "fa-plus-square", iconColor: "bg-teal-500" },
+{ id: 41, category: "Design", app: "Photoshop", keys: "Ctrl+G", description: "Group layers", icon: "fa-folder", iconColor: "bg-indigo-500" },
+{ id: 42, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+G", description: "Ungroup layers", icon: "fa-folder-open", iconColor: "bg-indigo-300" },
+{ id: 43, category: "Design", app: "Photoshop", keys: "Ctrl+E", description: "Merge selected layer down", icon: "fa-compress", iconColor: "bg-red-500" },
+{ id: 44, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+E", description: "Merge visible", icon: "fa-layer-group", iconColor: "bg-red-600" },
+{ id: 45, category: "Design", app: "Photoshop", keys: "Ctrl+Alt+G", description: "Create clipping mask (clip to layer below)", icon: "fa-link", iconColor: "bg-purple-500" },
+{ id: 46, category: "Design", app: "Photoshop", keys: "Ctrl+Alt+Shift+E", description: "Stamp visible to new layer (merge copy)", icon: "fa-stamp", iconColor: "bg-black" },
+{ id: 47, category: "Design", app: "Photoshop", keys: "V", description: "Move tool", icon: "fa-arrows-alt", iconColor: "bg-gray-700" },
+{ id: 48, category: "Design", app: "Photoshop", keys: "M", description: "Marquee selection tool (Rect/Elliptical)", icon: "fa-square", iconColor: "bg-blue-400" },
+{ id: 49, category: "Design", app: "Photoshop", keys: "L", description: "Lasso / Polygonal / Magnetic Lasso", icon: "fa-grip-lines", iconColor: "bg-orange-400" },
+{ id: 50, category: "Design", app: "Photoshop", keys: "W", description: "Quick Selection / Magic Wand", icon: "fa-magic", iconColor: "bg-yellow-400" },
+{ id: 51, category: "Design", app: "Photoshop", keys: "C", description: "Crop tool", icon: "fa-crop", iconColor: "bg-green-400" },
+{ id: 52, category: "Design", app: "Photoshop", keys: "B", description: "Brush tool", icon: "fa-paint-brush", iconColor: "bg-red-400" },
+{ id: 53, category: "Design", app: "Photoshop", keys: "S", description: "Clone Stamp tool", icon: "fa-clone", iconColor: "bg-gray-600" },
+{ id: 54, category: "Design", app: "Photoshop", keys: "E", description: "Eraser tool", icon: "fa-eraser", iconColor: "bg-gray-500" },
+{ id: 55, category: "Design", app: "Photoshop", keys: "I", description: "Eyedropper tool", icon: "fa-eye-dropper", iconColor: "bg-cyan-500" },
+{ id: 56, category: "Design", app: "Photoshop", keys: "G", description: "Gradient / Paint Bucket", icon: "fa-fill-drip", iconColor: "bg-purple-400" },
+{ id: 57, category: "Design", app: "Photoshop", keys: "P", description: "Pen tool", icon: "fa-pen", iconColor: "bg-indigo-500" },
+{ id: 58, category: "Design", app: "Photoshop", keys: "T", description: "Type (Text) tool", icon: "fa-font", iconColor: "bg-green-500" },
+{ id: 59, category: "Design", app: "Photoshop", keys: "Ctrl+Enter", description: "Commit type / path / transform", icon: "fa-check", iconColor: "bg-blue-600" },
+{ id: 60, category: "Design", app: "Photoshop", keys: "[ / ]", description: "Decrease / Increase brush (or tool) size", icon: "fa-arrows-alt-v", iconColor: "bg-gray-400" },
+{ id: 61, category: "Design", app: "Photoshop", keys: "Shift+[ / ]", description: "Decrease / Increase brush hardness (or step)", icon: "fa-grip-lines-vertical", iconColor: "bg-gray-500" },
+{ id: 62, category: "Design", app: "Photoshop", keys: "Ctrl+D", description: "Deselect", icon: "fa-times-circle", iconColor: "bg-red-400" },
+{ id: 63, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+D", description: "Reselect last selection", icon: "fa-redo", iconColor: "bg-orange-400" },
+{ id: 64, category: "Design", app: "Photoshop", keys: "Ctrl+Shift+I", description: "Invert selection", icon: "fa-exchange-alt", iconColor: "bg-indigo-600" },
+{ id: 65, category: "Design", app: "Photoshop", keys: "Ctrl+L", description: "Levels", icon: "fa-sliders-h", iconColor: "bg-teal-500" },
+{ id: 66, category: "Design", app: "Photoshop", keys: "Ctrl+M", description: "Curves", icon: "fa-chart-line", iconColor: "bg-teal-600" },
+{ id: 67, category: "Design", app: "Photoshop", keys: "Ctrl+U", description: "Hue/Saturation", icon: "fa-adjust", iconColor: "bg-purple-600" },
+{ id: 68, category: "Design", app: "Photoshop", keys: "Tab", description: "Toggle panels (hide/show all panels)", icon: "fa-columns", iconColor: "bg-gray-700" }
+        ];
+        
+        // DOM Elements
+        const shortcutsContainer = document.getElementById('shortcutsContainer');
+        const favoritesContainer = document.getElementById('favoritesContainer');
+        const noResults = document.getElementById('noResults');
+        const noFavorites = document.getElementById('noFavorites');
+        const searchInput = document.getElementById('searchInput');
+        const themeToggle = document.getElementById('themeToggle');
+        const testModeToggle = document.getElementById('testModeToggle');
+        const testIndicator = document.getElementById('testIndicator');
+        const showFavorites = document.getElementById('showFavorites');
+        const backToAll = document.getElementById('backToAll');
+        const favoritesSection = document.getElementById('favoritesSection');
+        const toast = document.getElementById('toast');
+        const exportProgress = document.getElementById('exportProgress');
+        const exportAllBtn = document.getElementById('exportAllBtn');
+        const exportStatus = document.getElementById('exportStatus');
+        const exportCount = document.getElementById('exportCount');
+        const toolCount = document.getElementById('toolCount');
+        
+        // State variables
+        let currentCategory = 'all';
+        let currentTool = 'all';
+        let testModeActive = false;
+        let pressedKeys = {};
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        
+        // Initialize the application
+        function init() {
+            renderShortcuts();
+            updateFavoritesSection();
+            setupEventListeners();
+            applyStoredTheme();
+            
+            // Set export counts
+            exportCount.textContent = shortcutsData.length;
+            toolCount.textContent = [...new Set(shortcutsData.map(s => s.app))].length;
+        }
+        
+        // Render shortcuts based on current filters
+        function renderShortcuts() {
+            shortcutsContainer.innerHTML = '';
+            
+            const searchTerm = searchInput.value.toLowerCase();
+            
+            const filteredShortcuts = shortcutsData.filter(shortcut => {
+                // Category filter
+                const categoryMatch = currentCategory === 'all' || shortcut.category === currentCategory;
+                
+                // Tool filter
+                const toolMatch = currentTool === 'all' || shortcut.app === currentTool;
+                
+                // Search filter
+                const searchMatch = 
+                    shortcut.app.toLowerCase().includes(searchTerm) ||
+                    shortcut.keys.toLowerCase().includes(searchTerm) ||
+                    shortcut.description.toLowerCase().includes(searchTerm);
+                
+                return categoryMatch && toolMatch && searchMatch;
+            });
+            
+            // Show no results message if needed
+            noResults.classList.toggle('hidden', filteredShortcuts.length > 0);
+            
+            // Render shortcuts
+            filteredShortcuts.forEach(shortcut => {
+                const isFavorite = favorites.includes(shortcut.id);
+                const shortcutCard = createShortcutCard(shortcut, isFavorite);
+                shortcutsContainer.appendChild(shortcutCard);
+            });
+        }
+        
+        // Create a shortcut card element
+        function createShortcutCard(shortcut, isFavorite) {
+            const card = document.createElement('div');
+            card.className = 'shortcut-card bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-700';
+            card.dataset.id = shortcut.id;
+            
+            // Format keys with keyboard styling
+            const keysHtml = shortcut.keys.split('+').map(key => {
+                return `<span class="keyboard-key">${key}</span>`;
+            }).join('<span class="mx-1">+</span>');
+            
+            card.innerHTML = `
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            <div class="${shortcut.iconColor} tool-logo text-white">
+                                <i class="fas ${shortcut.icon}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg">${shortcut.app}</h3>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">${shortcut.category}</span>
+                            </div>
+                        </div>
+                        <button class="favorite-btn text-xl ${isFavorite ? 'text-yellow-500' : 'text-gray-300 dark:text-gray-600'}">
+                            <i class="fas fa-star"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 mb-4">
+                        <div class="flex justify-center text-xl font-mono">${keysHtml}</div>
+                    </div>
+                    
+                    <p class="text-gray-700 dark:text-gray-300 mb-4">${shortcut.description}</p>
+                    
+                    <div class="flex justify-between">
+                        <button class="copy-btn px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition flex items-center">
+                            <i class="far fa-copy mr-2"></i> Copy
+                        </button>
+                        <button class="export-btn px-4 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition flex items-center">
+                            <i class="fas fa-file-export mr-2 text-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Update favorites section
+        function updateFavoritesSection() {
+            favoritesContainer.innerHTML = '';
+            
+            const favoriteShortcuts = shortcutsData.filter(shortcut => 
+                favorites.includes(shortcut.id)
+            );
+            
+            noFavorites.classList.toggle('hidden', favoriteShortcuts.length > 0);
+            
+            favoriteShortcuts.forEach(shortcut => {
+                const shortcutCard = createShortcutCard(shortcut, true);
+                favoritesContainer.appendChild(shortcutCard);
+            });
+        }
+        
+        // Setup event listeners
+        function setupEventListeners() {
+            // Category filter buttons
+            document.querySelectorAll('.category-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    currentCategory = button.dataset.category;
+                    
+                    // Update active button
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.toggle('bg-primary', btn === button);
+                        btn.classList.toggle('text-white', btn === button);
+                        btn.classList.toggle('bg-gray-200', btn !== button);
+                        btn.classList.toggle('dark:bg-gray-700', btn !== button);
+                    });
+                    
+                    renderShortcuts();
+                });
+            });
+            
+            // Tool filter buttons
+            document.querySelectorAll('.tool-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    currentTool = button.dataset.tool;
+                    
+                    // Update active button
+                    document.querySelectorAll('.tool-btn').forEach(btn => {
+                        btn.classList.toggle('bg-primary', btn === button);
+                        btn.classList.toggle('text-white', btn === button);
+                        btn.classList.toggle('bg-gray-200', btn !== button);
+                        btn.classList.toggle('dark:bg-gray-700', btn !== button);
+                    });
+                    
+                    renderShortcuts();
+                });
+            });
+            
+            // Search input
+            searchInput.addEventListener('input', renderShortcuts);
+            
+            // Theme toggle
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Test mode toggle
+            testModeToggle.addEventListener('click', toggleTestMode);
+            
+            // Show favorites
+            showFavorites.addEventListener('click', () => {
+                favoritesSection.classList.remove('hidden');
+                document.querySelector('.category-btn[data-category="all"]').click();
+                document.querySelector('.tool-btn[data-tool="all"]').click();
+            });
+            
+            // Back to all shortcuts
+            backToAll.addEventListener('click', () => {
+                favoritesSection.classList.add('hidden');
+            });
+            
+            // Keyboard event listeners for test mode
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            
+            // Export buttons
+            document.querySelectorAll('.export-tool-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tool = btn.dataset.tool;
+                    exportToolShortcuts(tool);
+                });
+            });
+            
+            // Export all button
+            exportAllBtn.addEventListener('click', exportAllShortcuts);
+        }
+        
+        // Toggle theme
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        // Apply stored theme preference
+        function applyStoredTheme() {
+            const storedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            if (storedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        // Toggle test mode
+        function toggleTestMode() {
+            testModeActive = !testModeActive;
+            testIndicator.classList.toggle('hidden', !testModeActive);
+            testModeToggle.classList.toggle('test-mode-active', testModeActive);
+            
+            if (testModeActive) {
+                showToast('Test mode activated. Press shortcut combinations to test them.');
+            } else {
+                showToast('Test mode deactivated.');
+            }
+        }
+        
+        // Handle key down for test mode
+        function handleKeyDown(e) {
+            if (!testModeActive) return;
+            
+            pressedKeys[e.key] = true;
+            checkForShortcut();
+        }
+        
+        // Handle key up for test mode
+        function handleKeyUp(e) {
+            if (!testModeActive) return;
+            
+            pressedKeys[e.key] = false;
+        }
+        
+        // Check for shortcut match in test mode
+        function checkForShortcut() {
+            const pressedCombination = Object.keys(pressedKeys)
+                .filter(key => pressedKeys[key])
+                .map(key => key === ' ' ? 'Space' : key)
+                .join('+');
+            
+            if (!pressedCombination) return;
+            
+            const matchingShortcut = shortcutsData.find(shortcut => 
+                shortcut.keys.toLowerCase() === pressedCombination.toLowerCase()
+            );
+            
+            if (matchingShortcut) {
+                showToast(`✅ "${matchingShortcut.description}" shortcut pressed!`);
+            }
+        }
+        
+        // Show toast notification
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Export shortcuts for a specific tool
+        function exportToolShortcuts(toolName) {
+            const toolShortcuts = shortcutsData.filter(s => s.app === toolName);
+            
+            if (toolShortcuts.length === 0) {
+                showToast(`No shortcuts found for ${toolName}`);
+                return;
+            }
+            
+            const exportData = {
+                app: toolName,
+                category: toolShortcuts[0].category,
+                shortcuts: toolShortcuts.map(s => ({
+                    keys: s.keys,
+                    description: s.description
+                }))
+            };
+            
+            const json = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${toolName.replace(/\s+/g, '_')}_shortcuts.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast(`Exported ${toolShortcuts.length} shortcuts for ${toolName}`);
+        }
+        
+        // Export all shortcuts as a ZIP file
+        function exportAllShortcuts() {
+            exportStatus.classList.remove('hidden');
+            exportAllBtn.disabled = true;
+            exportProgress.style.width = '0%';
+            
+            // Simulate progress for demo purposes
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                exportProgress.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    createExportZip();
+                }
+            }, 100);
+        }
+        
+        // Create ZIP file with all shortcuts
+        function createExportZip() {
+            // Group shortcuts by tool
+            const tools = {};
+            shortcutsData.forEach(shortcut => {
+                if (!tools[shortcut.app]) {
+                    tools[shortcut.app] = {
+                        app: shortcut.app,
+                        category: shortcut.category,
+                        shortcuts: []
+                    };
+                }
+                tools[shortcut.app].shortcuts.push({
+                    keys: shortcut.keys,
+                    description: shortcut.description
+                });
+            });
+            
+            // Create ZIP in-memory (simulated for this demo)
+            setTimeout(() => {
+                exportStatus.classList.add('hidden');
+                exportAllBtn.disabled = false;
+                
+                // Create a dummy file for download
+                const blob = new Blob(["Keyboard shortcuts exported successfully!"], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "all_shortcuts.zip";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast(`Exported all shortcuts (${shortcutsData.length} total)`);
+            }, 1000);
+        }
+        
+        // Event delegation for dynamic elements
+        document.addEventListener('click', (e) => {
+            // Favorite button
+            if (e.target.closest('.favorite-btn')) {
+                const card = e.target.closest('.shortcut-card');
+                const id = parseInt(card.dataset.id);
+                
+                const index = favorites.indexOf(id);
+                if (index === -1) {
+                    favorites.push(id);
+                    showToast('Added to favorites');
+                } else {
+                    favorites.splice(index, 1);
+                    showToast('Removed from favorites');
+                }
+                
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                
+                // Update UI
+                const starIcon = card.querySelector('.favorite-btn i');
+                starIcon.classList.toggle('text-yellow-500');
+                starIcon.classList.toggle('text-gray-300');
+                starIcon.classList.toggle('dark:text-gray-600');
+                
+                updateFavoritesSection();
+            }
+            
+            // Copy button
+            if (e.target.closest('.copy-btn')) {
+                const card = e.target.closest('.shortcut-card');
+                const id = parseInt(card.dataset.id);
+                const shortcut = shortcutsData.find(s => s.id === id);
+                
+                navigator.clipboard.writeText(shortcut.keys)
+                    .then(() => {
+                        showToast('Copied to clipboard!');
+                    })
+                    .catch(err => {
+                        showToast('Failed to copy: ' + err);
+                    });
+            }
+            
+            // Export button (in card)
+            if (e.target.closest('.export-btn')) {
+                const card = e.target.closest('.shortcut-card');
+                const id = parseInt(card.dataset.id);
+                const shortcut = shortcutsData.find(s => s.id === id);
+                
+                exportToolShortcuts(shortcut.app);
+            }
+        });
+        
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
